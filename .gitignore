@@ -1,0 +1,22 @@
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Vercel & dependencies
+.vercel/
+node_modules/
+
+# Logs and temp files
+*.log
+.test_state.json
+
+# Original uploaded prototype backup
+upload/
+/style.css
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

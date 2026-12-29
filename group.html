@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Group Details - RailMates</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Coordinate meeting points, view members, and manage your RailMates group.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="dashboard.html" class="logo" aria-label="RailMates dashboard">
+        <span class="logo-icon" aria-hidden="true">🚆</span>
+        Rail<span>Mates</span>
+      </a>
+      <a href="dashboard.html" id="backLink" class="nav-back">← Dashboard</a>
+    </div>
+  </header>
+
+  <main class="flow-main" id="main-content">
+    <div class="container results-wrap">
+
+      <div id="loadingState" class="panel loading-card">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Loading group details…</span>
+      </div>
+
+      <div id="pageError" class="panel" hidden>
+        <h1>Group unavailable</h1>
+        <p class="text-muted mt-1" id="pageErrorText"></p>
+        <div class="mt-2">
+          <a href="dashboard.html" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+      </div>
+
+      <div id="groupContent" hidden>
+        <div id="toast" class="form-message" hidden></div>
+
+        <!-- Group Overview Card -->
+        <section class="panel" aria-labelledby="groupTitle">
+          <div class="group-top">
+            <span class="group-status status-open" id="groupStatusBadge">Open</span>
+            <div class="group-badges">
+              <span class="badge" id="groupRoleBadge" style="margin-top:0;" hidden>Member</span>
+              <span class="badge" id="groupSeatsBadge" style="margin-top:0;">—</span>
+            </div>
+          </div>
+
+          <h1 class="detail-title" id="groupTitle">—</h1>
+          <p class="text-muted" id="groupSubtitle">—</p>
+
+          <dl class="summary-grid" id="groupMetaGrid"></dl>
+
+          <div class="mt-2" id="seatDotsWrap"></div>
+
+          <!-- Private note (only returned for members) -->
+          <div id="groupNoteWrap" class="info-banner mt-2" hidden>
+            <strong>Creator note:</strong> <span id="groupNoteText"></span>
+          </div>
+
+          <!-- Actions: Join / Leave / Creator Delete -->
+          <div class="detail-actions mt-3">
+            <!-- Non-member Join Panel -->
+            <div id="joinPanel" hidden>
+              <div id="joinJourneySelectWrap" class="form-field" hidden>
+                <label for="joinJourneySelect">Join using which journey?</label>
+                <select id="joinJourneySelect"></select>
+                <p class="field-hint">Only journeys arriving at the same railway station can join.</p>
+              </div>
+
+              <div id="noMatchingJourneyNotice" class="warning-banner mb-2" hidden>
+                <span id="noMatchingJourneyText">You need a saved journey arriving at <strong id="requiredStationLabel">this station</strong> on a compatible date (±1 day) before joining.</span>
+                <div class="mt-1">
+                  <a href="dashboard.html" class="btn btn-primary btn-sm">Create a journey</a>
+                </div>
+              </div>
+
+              <button type="button" class="btn btn-primary" id="joinGroupBtn">Join Group</button>
+              <p class="detail-note">
+                Joining shares your first/display name with other members inside this group. Your email address stays private.
+              </p>
+            </div>
+
+            <!-- Member Controls -->
+            <div id="memberActions" hidden>
+              <div class="action-row">
+                <button type="button" class="btn btn-subtle" id="showEditGroupBtn" hidden aria-expanded="false" aria-controls="editGroupForm">Edit Group</button>
+                <button type="button" class="btn btn-outline" id="showLeaveConfirmBtn">Leave Group</button>
+                <button type="button" class="btn btn-danger-outline" id="showDeleteConfirmBtn" hidden>Delete Group</button>
+              </div>
+
+              <!-- Creator-only safe edit panel (cannot alter station, destination, date/time, creator, or capacity) -->
+              <form id="editGroupForm" class="create-panel" hidden novalidate>
+                <div class="form-field">
+                  <fieldset class="fieldset-reset">
+                    <legend class="field-label">Update meeting point</legend>
+                    <div class="chips chips-4" id="editMeetingPointChips"></div>
+                  </fieldset>
+                  <p class="error-text" id="editMeetingPointError"></p>
+                </div>
+
+                <div class="form-field" id="editCustomMeetingField" hidden>
+                  <label for="editCustomMeetingPoint">Custom meeting point</label>
+                  <input type="text" id="editCustomMeetingPoint" name="editCustomMeetingPoint"
+                         placeholder="e.g. Outside Platform 1 tea stall" maxlength="160">
+                  <p class="error-text"></p>
+                </div>
+
+                <div class="form-field">
+                  <label for="editGroupStatus">Group availability</label>
+                  <select id="editGroupStatus" name="editGroupStatus">
+                    <option value="open">Open (auto-marks Full if all seats are taken)</option>
+                    <option value="closed">Closed (stop accepting new passengers)</option>
+                  </select>
+                  <p class="error-text"></p>
+                </div>
+
+                <div class="form-field">
+                  <label for="editGroupNote">Note for members <span class="optional">(private to members)</span></label>
+                  <textarea id="editGroupNote" name="editGroupNote" maxlength="240"
+                            placeholder="e.g. Waiting near the prepaid auto queue."></textarea>
+                  <p class="error-text"></p>
+                </div>
+
+                <div id="editGroupError" class="form-message error mb-2" hidden></div>
+
+                <div class="action-row">
+                  <button type="submit" class="btn btn-primary btn-sm" id="saveEditGroupBtn">Save Changes</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="cancelEditGroupBtn">Cancel</button>
+                </div>
+              </form>
+
+              <!-- Leave confirmation -->
+              <div class="confirm-box mt-2" id="leaveConfirmBox" hidden>
+                <p><strong>Leave this group?</strong> <span id="leaveWarningText">Your seat will open up for another passenger, and you can join or create another group anytime.</span></p>
+                <div class="confirm-actions">
+                  <button type="button" class="btn btn-danger btn-sm" id="confirmLeaveBtn">Yes, leave group</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="cancelLeaveBtn">Cancel</button>
+                </div>
+              </div>
+
+              <!-- Delete confirmation (creator only) -->
+              <div class="confirm-box mt-2" id="deleteConfirmBox" hidden>
+                <p><strong>Delete this group permanently?</strong> All members and private coordination messages will be removed.</p>
+                <div class="confirm-actions">
+                  <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">Yes, delete group</button>
+                  <button type="button" class="btn btn-outline btn-sm" id="cancelDeleteBtn">Cancel</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Members List -->
+        <section class="panel mt-3" aria-labelledby="membersHeading">
+          <h2 id="membersHeading">Members</h2>
+          <div id="memberPrivacyNote" class="info-banner mt-1 mb-2" hidden>
+            Member names and private chat are visible only to passengers who join this group.
+          </div>
+          <div class="member-list mt-2" id="memberList"></div>
+        </section>
+
+        <!-- Private Group Coordination Chat (Members Only) -->
+        <section class="panel mt-3" id="chatSection" aria-labelledby="chatHeading" hidden>
+          <div class="summary-head mb-2">
+            <div>
+              <h2 id="chatHeading">Private group chat</h2>
+              <p class="text-muted text-small">Visible only to current members. Coordinate your meeting spot and auto/taxi split here.</p>
+            </div>
+            <button type="button" class="btn btn-subtle btn-sm" id="refreshChatBtn">Refresh</button>
+          </div>
+
+          <div class="chat-box" id="chatBox" aria-live="polite">
+            <p class="text-muted text-small mb-0">Loading messages…</p>
+          </div>
+
+          <form id="chatForm" class="chat-form" novalidate>
+            <div class="form-field">
+              <label for="chatInput" class="sr-only">Write a message</label>
+              <input type="text" id="chatInput" placeholder="e.g. I'm at Platform 1 exit near the ticket gate"
+                     maxlength="500" autocomplete="off" required>
+              <p class="error-text"></p>
+            </div>
+            <button type="submit" class="btn btn-primary" id="sendMsgBtn">Send</button>
+          </form>
+        </section>
+
+        <!-- Fare-split disclaimer -->
+        <p class="detail-note text-muted" style="text-align:center;">
+          RailMates does not book vehicles or process ride payments. Arrange transportation independently and split the actual fare mutually.
+        </p>
+
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/group.js"></script>
+</body>
+</html>

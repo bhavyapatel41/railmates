@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - RailMates</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Log in to your RailMates account to coordinate ride-sharing groups.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="RailMates home">
+        <span class="logo-icon" aria-hidden="true">🚆</span>
+        Rail<span>Mates</span>
+      </a>
+      <a href="index.html" class="nav-back">← Back home</a>
+    </div>
+  </header>
+
+  <main class="auth-main" id="main-content">
+    <section class="auth-card" aria-labelledby="loginTitle">
+      <h1 id="loginTitle">Welcome back</h1>
+      <p class="auth-intro">Log in to manage your journeys and ride-sharing groups.</p>
+
+      <div id="setupNotice" class="info-banner mb-2" hidden>
+        <strong>Supabase not connected yet.</strong> Protected pages stay locked until you connect a real Supabase project in <code>js/config.js</code>. Follow <code>README.md</code> to finish setup in a few minutes.
+      </div>
+
+      <div id="statusNotice" class="form-message mb-2" hidden></div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email"
+                 placeholder="e.g. aarav@example.com" required>
+          <p class="error-text" id="emailError"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="current-password"
+                 placeholder="Enter your password" required>
+          <p class="error-text" id="passwordError"></p>
+        </div>
+
+        <label class="show-password">
+          <input type="checkbox" id="togglePassword">
+          Show password
+        </label>
+
+        <button type="submit" class="btn btn-primary form-submit" id="loginBtn">Login</button>
+
+        <div id="formMessage" class="form-message" hidden></div>
+      </form>
+
+      <p class="auth-switch">
+        New to RailMates? <a href="signup.html">Create an account</a>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="js/pages/login.js"></script>
+</body>
+</html>

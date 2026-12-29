@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - RailMates</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Choose Inside Train or On Platform to find fellow passengers heading your way.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="dashboard.html" class="logo" aria-label="RailMates dashboard">
+        <span class="logo-icon" aria-hidden="true">🚆</span>
+        Rail<span>Mates</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Dashboard navigation">
+        <span class="nav-user" id="navUserName">Loading…</span>
+        <button type="button" class="logout-btn" id="logoutBtn">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="dash-main" id="main-content">
+    <div class="container">
+
+      <!-- Auth checking state -->
+      <div id="authLoading" class="panel loading-card">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Checking your session…</span>
+      </div>
+
+      <div id="dashContent" hidden>
+        <div class="dash-top">
+          <h1>Where are you right now?</h1>
+          <p>Pick your current stage to find passengers arriving at the same station and heading your way.</p>
+        </div>
+
+        <!-- ONLY TWO PROMINENT CARDS -->
+        <section class="dash-section" aria-label="Start a journey">
+          <div class="choice-grid">
+            <a href="journey.html?type=inside_train" class="choice-card" id="cardInsideTrain">
+              <div class="choice-icon" aria-hidden="true">🚆</div>
+              <div>
+                <strong>INSIDE TRAIN</strong>
+                <small>Find travel partners before your train arrives.</small>
+              </div>
+              <span class="choice-go" aria-hidden="true">→</span>
+            </a>
+
+            <a href="journey.html?type=on_platform" class="choice-card" id="cardOnPlatform">
+              <div class="choice-icon" aria-hidden="true">🚉</div>
+              <div>
+                <strong>ON PLATFORM</strong>
+                <small>Find passengers ready to share a ride now.</small>
+              </div>
+              <span class="choice-go" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Minimal secondary content -->
+        <section class="dash-grid" aria-label="Your account and activity">
+          <!-- Profile panel -->
+          <div class="panel">
+            <h2 class="dash-secondary-title">Your account</h2>
+            <div class="profile-row">
+              <div class="avatar" id="profileAvatar" aria-hidden="true">R</div>
+              <div>
+                <div class="profile-name" id="profileName">—</div>
+                <div class="profile-email" id="profileEmail">—</div>
+              </div>
+            </div>
+            <span class="badge">Stations: ADI · SBI · BRC</span>
+            <p class="text-muted text-small mt-2">
+              RailMates connects passengers only — arrange your own auto or taxi and split the actual fare together.
+            </p>
+          </div>
+
+          <!-- Active groups & saved journeys -->
+          <div class="panel">
+            <div class="summary-head mb-2">
+              <h2 class="dash-secondary-title mb-0">Your groups &amp; journeys</h2>
+              <button type="button" class="btn btn-subtle btn-sm" id="refreshActivityBtn">Refresh</button>
+            </div>
+
+            <div id="dashToast" class="form-message mb-2" hidden></div>
+            <div id="dashError" class="form-message error mb-2" hidden></div>
+
+            <div id="activityLoading" class="loading-card" style="padding: 0.5rem 0;">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Loading your saved activity…</span>
+            </div>
+
+            <div id="activityContent" hidden>
+              <!-- Active Groups -->
+              <div id="activeGroupsWrap" class="mb-2" hidden>
+                <p class="review-label mb-1">Active groups</p>
+                <div id="activeGroupsList" class="group-list"></div>
+              </div>
+
+              <!-- Saved Journeys -->
+              <div id="savedJourneysWrap" hidden>
+                <p class="review-label mb-1">Saved journeys</p>
+                <div id="savedJourneysList" class="journey-list"></div>
+              </div>
+
+              <!-- Honest empty state -->
+              <div id="activityEmpty" class="empty-state" hidden>
+                <div class="empty-icon" aria-hidden="true">🧳</div>
+                <h3>No journeys saved yet</h3>
+                <p>Choose <strong>Inside Train</strong> or <strong>On Platform</strong> above to create your first journey and look for matching groups.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/dashboard.js"></script>
+</body>
+</html>

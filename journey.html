@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Journey - RailMates</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Enter your arrival station, destination, passengers, and luggage to find ride-sharing partners.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="dashboard.html" class="logo" aria-label="RailMates dashboard">
+        <span class="logo-icon" aria-hidden="true">🚆</span>
+        Rail<span>Mates</span>
+      </a>
+      <a href="dashboard.html" class="nav-back">← Dashboard</a>
+    </div>
+  </header>
+
+  <main class="flow-main" id="main-content">
+    <div id="authLoading" class="flow-card loading-card">
+      <span class="spinner" aria-hidden="true"></span>
+      <span>Loading journey form…</span>
+    </div>
+
+    <section class="flow-card" id="journeyCard" hidden>
+      <span class="flow-kicker" id="modeKicker">🚆 Inside Train</span>
+      <h1 id="flowTitle">Share your journey</h1>
+
+      <!-- 4-step progress indicator -->
+      <div class="progress" aria-live="polite">
+        <p class="progress-text" id="progressText">Step 1 of 4 · Journey details</p>
+        <div class="progress-bar" aria-hidden="true">
+          <span id="progressFill" style="width: 25%;"></span>
+        </div>
+      </div>
+
+      <div id="flowError" class="form-message error mb-2" hidden></div>
+
+      <form id="journeyForm" novalidate>
+
+        <!-- STEP 1: Journey details -->
+        <section class="flow-step" id="step1" data-step="1">
+          <h2 tabindex="-1">Where and when are you arriving?</h2>
+
+          <div class="form-field" id="trainNumberField">
+            <label for="trainNumber">Train number</label>
+            <input type="text" id="trainNumber" name="trainNumber"
+                   placeholder="e.g. 12951" maxlength="10" autocomplete="off">
+            <p class="field-hint">4 to 10 letters or digits shown on your ticket.</p>
+            <p class="error-text"></p>
+          </div>
+
+          <div class="form-field">
+            <label for="stationCode">Arrival railway station</label>
+            <select id="stationCode" name="stationCode" required>
+              <option value="">Select a supported station</option>
+              <!-- Populated from js/stations.js (strictly ADI, SBI, BRC) -->
+            </select>
+            <p class="field-hint">Initially supporting ADI, SBI, and BRC only.</p>
+            <p class="error-text"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="form-field">
+              <label for="arrivalDate">Arrival date</label>
+              <input type="date" id="arrivalDate" name="arrivalDate" required>
+              <p class="error-text"></p>
+            </div>
+            <div class="form-field">
+              <label for="arrivalTime">Arrival time</label>
+              <input type="time" id="arrivalTime" name="arrivalTime" required>
+              <p class="error-text"></p>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <fieldset class="fieldset-reset">
+              <legend class="field-label">Waiting flexibility <span class="optional">(optional)</span></legend>
+              <div class="flex-options">
+                <label class="chip">
+                  <input type="radio" name="waitingFlexibility" value="10">
+                  <span>10 min</span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="waitingFlexibility" value="20" checked>
+                  <span>20 min</span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="waitingFlexibility" value="30">
+                  <span>30 min</span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="waitingFlexibility" value="45">
+                  <span>45 min</span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="waitingFlexibility" value="60">
+                  <span>60 min</span>
+                </label>
+              </div>
+              <p class="field-hint">How long you're comfortable waiting to meet co-passengers.</p>
+            </fieldset>
+            <p class="error-text"></p>
+          </div>
+
+          <div class="flow-actions">
+            <a href="dashboard.html" class="btn btn-outline">Cancel</a>
+            <button type="button" class="btn btn-primary" id="nextFrom1">Next: Destination →</button>
+          </div>
+
+          <p class="switch-mode">
+            <a href="#" id="switchModeLink">Switch to On Platform</a>
+          </p>
+        </section>
+
+        <!-- STEP 2: Destination input with search (Leaflet + OSM ready, NO map yet) -->
+        <section class="flow-step" id="step2" data-step="2" hidden>
+          <h2 tabindex="-1">Where are you heading?</h2>
+
+          <div class="form-field">
+            <label for="destinationInput">Destination area, landmark, or address</label>
+            <div class="ac-wrap">
+              <input type="text" id="destinationInput" name="destination"
+                     placeholder="e.g. Navrangpura, LD College, Alkapuri…"
+                     autocomplete="off" maxlength="160"
+                     role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationList">
+              <div class="ac-list" id="destinationList" role="listbox" hidden></div>
+            </div>
+            <div id="coordStatus" class="coord-status manual" hidden></div>
+            <p class="field-hint">Pick a search suggestion (saves coordinates for nearby matching) or type any destination freely.</p>
+            <p class="error-text"></p>
+          </div>
+
+          <div class="map-ready-note" role="note">
+            <span aria-hidden="true">🗺️</span>
+            <div>
+              <strong>Interactive map coming soon.</strong>
+              RailMates stores destination name, latitude, and longitude so Leaflet + OpenStreetMap picking can be added later without changing your data.
+            </div>
+          </div>
+
+          <div class="flow-actions">
+            <button type="button" class="btn btn-outline" id="backFrom2">← Back</button>
+            <button type="button" class="btn btn-primary" id="nextFrom2">Next: Passengers →</button>
+          </div>
+        </section>
+
+        <!-- STEP 3: Passenger count and luggage -->
+        <section class="flow-step" id="step3" data-step="3" hidden>
+          <h2 tabindex="-1">How many of you, and how many bags?</h2>
+
+          <div class="form-field">
+            <span class="field-label">Passenger count (including you)</span>
+            <div class="stepper">
+              <button type="button" class="stepper-btn" id="paxMinus" aria-label="Decrease passengers">−</button>
+              <span class="stepper-value" id="paxValue" aria-live="polite">1</span>
+              <button type="button" class="stepper-btn" id="paxPlus" aria-label="Increase passengers">+</button>
+              <span class="field-hint">Max 4 passengers per journey.</span>
+            </div>
+            <p class="error-text"></p>
+          </div>
+
+          <div class="form-field">
+            <fieldset class="fieldset-reset">
+              <legend class="field-label">Luggage size</legend>
+              <div class="chips">
+                <label class="chip">
+                  <input type="radio" name="luggage" value="light">
+                  <span>
+                    <span class="chip-emoji" aria-hidden="true">🎒</span>
+                    Light<br><small class="text-muted" style="font-weight:500;">Backpack</small>
+                  </span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="luggage" value="medium" checked>
+                  <span>
+                    <span class="chip-emoji" aria-hidden="true">🧳</span>
+                    Medium<br><small class="text-muted" style="font-weight:500;">Cabin bag</small>
+                  </span>
+                </label>
+                <label class="chip">
+                  <input type="radio" name="luggage" value="heavy">
+                  <span>
+                    <span class="chip-emoji" aria-hidden="true">📦</span>
+                    Heavy<br><small class="text-muted" style="font-weight:500;">Suitcase(s)</small>
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+            <p class="error-text"></p>
+          </div>
+
+          <div class="flow-actions">
+            <button type="button" class="btn btn-outline" id="backFrom3">← Back</button>
+            <button type="button" class="btn btn-primary" id="nextFrom3">Review journey →</button>
+          </div>
+        </section>
+
+        <!-- STEP 4: Review, edit, confirm -->
+        <section class="flow-step" id="step4" data-step="4" hidden>
+          <h2 tabindex="-1">Review your journey</h2>
+          <p class="text-muted mb-2">Check everything before saving and searching for matching groups.</p>
+
+          <div class="review-list" id="reviewList"></div>
+
+          <div class="info-banner mb-2">
+            <strong>Reminder:</strong> RailMates does not book autos or taxis. You coordinate with fellow passengers and split the actual fare yourselves.
+          </div>
+
+          <div class="flow-actions">
+            <button type="button" class="btn btn-outline" id="backFrom4">← Back</button>
+            <button type="submit" class="btn btn-primary" id="confirmJourneyBtn">Confirm &amp; Find Matches</button>
+          </div>
+        </section>
+
+      </form>
+    </section>
+  </main>
+
+  <script type="module" src="js/pages/journey.js"></script>
+</body>
+</html>

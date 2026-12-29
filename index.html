@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RailMates - Your Journey Doesn't End at the Station</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="RailMates helps train passengers at Ahmedabad (ADI), Sabarmati (SBI), and Vadodara (BRC) find co-passengers heading the same way, share one ride, and split the fare.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ========== NAVBAR ========== -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="RailMates home">
+        <span class="logo-icon" aria-hidden="true">🚆</span>
+        Rail<span>Mates</span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
+
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#how-it-works">How it works</a>
+        <a href="#features">Features</a>
+        <a href="login.html" id="navLoginLink">Login</a>
+        <a href="signup.html" class="btn btn-primary" id="navCtaLink">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- ========== HERO ========== -->
+    <section class="hero">
+      <div class="container hero-inner">
+
+        <div>
+          <span class="hero-tag">Train's in. Now what?</span>
+          <h1>Your Journey Doesn't <span class="hl">End at the Station.</span></h1>
+          <p class="hero-text">
+            Tired, bags in hand, and a crowd of auto drivers shouting prices? Find fellow
+            passengers heading your way, share one ride and split the fare. Less haggling,
+            lower cost, better start to your trip.
+          </p>
+          <div class="hero-buttons">
+            <a href="signup.html" class="btn btn-primary">Get Started</a>
+            <a href="login.html" class="btn btn-outline">Login</a>
+          </div>
+
+          <!-- Animated railway route illustration -->
+          <div class="route" aria-hidden="true">
+            <span>Platform</span>
+            <span class="route-line"><span class="route-train">🚆</span></span>
+            <span>Your stop</span>
+          </div>
+        </div>
+
+        <!-- Quick signup block -->
+        <section class="hero-signup" aria-labelledby="quickSignupTitle">
+          <h2 id="quickSignupTitle">Hop on in 10 seconds</h2>
+          <p>Pop in your email and we'll continue on the signup page.</p>
+
+          <form action="signup.html" method="get" id="heroSignupForm">
+            <div class="form-field">
+              <label for="heroEmail">Email address</label>
+              <input type="email" id="heroEmail" name="email" autocomplete="email"
+                     placeholder="e.g. aarav@example.com" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Continue</button>
+            <small>Currently supporting Ahmedabad (ADI), Sabarmati (SBI), and Vadodara (BRC).</small>
+          </form>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- ========== HOW IT WORKS ========== -->
+    <section class="section section-alt" id="how-it-works">
+      <div class="container">
+        <h2 class="section-title">How it works</h2>
+        <p class="section-subtitle">Three taps. Done one-handed, even after a long journey.</p>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-number">1</div>
+            <h3>Say where you are</h3>
+            <p>Still on the train? Pick <strong>Inside Train</strong>. Just arrived? Pick <strong>On Platform</strong>. Then add where you're headed.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-number">2</div>
+            <h3>Spot your people</h3>
+            <p>See passengers going to the same or a nearby place from your station.</p>
+          </article>
+
+          <article class="step">
+            <div class="step-number">3</div>
+            <h3>Team up, split the fare</h3>
+            <p>Join a small group, pick a meeting spot, and arrange your own auto or taxi together. You sort out the split.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== FEATURES ========== -->
+    <section class="section" id="features">
+      <div class="container">
+        <h2 class="section-title">Built for the last mile</h2>
+        <p class="section-subtitle">Simple, quick and easy on tired eyes. No clutter.</p>
+
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">🧭</div>
+            <h3>Same-way matching</h3>
+            <p>Find people heading to the same area or close by, not just the same station.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">💸</div>
+            <h3>Lighter on your wallet</h3>
+            <p>One ride, shared. Your group arranges the ride and decides how to split the actual fare.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">👥</div>
+            <h3>Small groups</h3>
+            <p>Coordinate meeting spots and chat privately with your group instead of shouting across the platform.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">📱</div>
+            <h3>Thumb-friendly</h3>
+            <p>Big buttons, clear text, very few steps. Made for phones.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">🗺️</div>
+            <h3>Map view (coming soon)</h3>
+            <p>Meeting points and routes on an interactive map are planned for a later version.</p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">🤝</div>
+            <h3>You're in charge</h3>
+            <p>You choose whether to join a group. RailMates only helps you connect. Rides are arranged by you.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== CALL TO ACTION ========== -->
+    <section class="section cta">
+      <div class="container">
+        <h2>Stop haggling alone.</h2>
+        <p>Create your account and coordinate your next ride from ADI, SBI, or BRC.</p>
+        <a href="signup.html" class="btn btn-light">Get Started</a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="index.html" class="logo"><span class="logo-icon" aria-hidden="true">🚆</span> RailMates</a>
+          <p>Made for the last mile.</p>
+          <p class="footer-disclaimer">RailMates helps passengers coordinate groups only. It does not book vehicles or handle payments.</p>
+        </div>
+        <div>
+          <strong>Explore</strong>
+          <ul>
+            <li><a href="#how-it-works">How it works</a></li>
+            <li><a href="#features">Features</a></li>
+          </ul>
+        </div>
+        <div>
+          <strong>Account</strong>
+          <ul>
+            <li><a href="signup.html">Sign up</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-bottom">© 2026 RailMates. Student startup project · Initially serving ADI, SBI &amp; BRC.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="js/pages/main.js"></script>
+</body>
+</html>

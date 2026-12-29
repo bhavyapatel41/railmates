@@ -1,0 +1,20 @@
+# Exclude non-app files and internal backups from Vercel static deployments
+supabase/
+tests/
+upload/
+README.md
+/style.css
+
+# Local/editor/env artifacts
+.git/
+.github/
+.gitignore
+.vercel/
+.env
+.env.*
+node_modules/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

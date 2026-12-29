@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Matching Groups - RailMates</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="View genuine matching passenger groups or create a new group from your railway station.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="dashboard.html" class="logo" aria-label="RailMates dashboard">
+        <span class="logo-icon" aria-hidden="true">🚆</span>
+        Rail<span>Mates</span>
+      </a>
+      <a href="dashboard.html" class="nav-back">← Dashboard</a>
+    </div>
+  </header>
+
+  <main class="flow-main" id="main-content">
+    <div class="container results-wrap">
+
+      <div id="loadingState" class="panel loading-card">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Finding matching groups for your journey…</span>
+      </div>
+
+      <div id="pageError" class="panel" hidden>
+        <h1>Could not load journey</h1>
+        <p class="text-muted mt-1" id="pageErrorText"></p>
+        <div class="mt-2">
+          <a href="dashboard.html" class="btn btn-primary">Back to Dashboard</a>
+        </div>
+      </div>
+
+      <div id="resultsContent" hidden>
+        <div id="toast" class="form-message" hidden></div>
+
+        <!-- Journey Summary -->
+        <section class="panel" aria-labelledby="summaryTitle">
+          <div class="summary-head">
+            <div>
+              <span class="tag-mode" id="summaryMode">Inside Train</span>
+              <h1 id="summaryTitle" class="summary-route mt-1">—</h1>
+            </div>
+            <a href="#" id="editJourneyLink" class="btn btn-outline btn-sm">Edit journey</a>
+          </div>
+
+          <dl class="summary-grid" id="summaryGrid"></dl>
+        </section>
+
+        <!-- Genuine Matching Groups -->
+        <section class="panel mt-3" aria-labelledby="matchesHeading">
+          <div class="list-head mb-2">
+            <h2 id="matchesHeading">Matching groups</h2>
+            <div class="group-badges">
+              <span class="badge" id="matchCountBadge" style="margin-top:0;">0 found</span>
+              <button type="button" class="btn btn-subtle btn-sm" id="refreshMatchesBtn">Refresh</button>
+            </div>
+          </div>
+
+          <div id="matchesList" class="group-list"></div>
+
+          <!-- Honest No-Match State -->
+          <div id="noMatchState" class="empty-state" hidden>
+            <div class="empty-icon" aria-hidden="true">🧭</div>
+            <h3>No matching groups found yet.</h3>
+            <p>We only show real groups arriving at the same station and heading to the same or a nearby destination. Start one so others arriving near you can join!</p>
+            <button type="button" class="btn btn-primary" id="emptyCreateBtn">Create a group</button>
+          </div>
+        </section>
+
+        <!-- Create a Group Card -->
+        <section class="panel mt-3" id="createCta" aria-labelledby="createHeading">
+          <div class="summary-head">
+            <div>
+              <h2 id="createHeading">Start a new group</h2>
+              <p class="text-muted text-small">Pick a meeting point so fellow passengers know where to find you.</p>
+            </div>
+            <button type="button" class="btn btn-subtle btn-sm" id="toggleCreateBtn" aria-expanded="false" aria-controls="createGroupForm">
+              Create group
+            </button>
+          </div>
+
+          <form id="createGroupForm" class="create-panel" hidden novalidate>
+            <div class="form-field">
+              <fieldset class="fieldset-reset">
+                <legend class="field-label">Meeting point</legend>
+                <div class="chips chips-4" id="meetingPointChips">
+                  <!-- Populated from js/stations.js: 3 presets + Other -->
+                </div>
+              </fieldset>
+              <p class="error-text" id="meetingPointError"></p>
+            </div>
+
+            <div class="form-field" id="customMeetingField" hidden>
+              <label for="customMeetingPoint">Custom meeting point</label>
+              <input type="text" id="customMeetingPoint" name="customMeetingPoint"
+                     placeholder="e.g. Outside Platform 1 tea stall" maxlength="160">
+              <p class="error-text"></p>
+            </div>
+
+            <div class="field-row">
+              <div class="form-field">
+                <label for="maxCapacity">Maximum group capacity</label>
+                <select id="maxCapacity" name="maxCapacity">
+                  <!-- Populated dynamically: min=myPassengers up to 4 -->
+                </select>
+                <p class="field-hint">Configurable; initially capped at 4 passengers.</p>
+                <p class="error-text"></p>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="groupNote">Short note for members <span class="optional">(optional, private to members)</span></label>
+              <textarea id="groupNote" name="groupNote" maxlength="240"
+                        placeholder="e.g. Wearing a blue backpack, planning to share an auto."></textarea>
+              <p class="error-text"></p>
+            </div>
+
+            <div class="info-banner mb-2">
+              RailMates does not assign drivers or calculate fares. Agree on your own auto/taxi and actual fare split with your group.
+            </div>
+
+            <div id="createError" class="form-message error mb-2" hidden></div>
+
+            <div class="action-row">
+              <button type="submit" class="btn btn-primary" id="submitCreateGroupBtn">Create Group</button>
+              <button type="button" class="btn btn-outline" id="cancelCreateBtn">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="js/pages/results.js"></script>
+</body>
+</html>

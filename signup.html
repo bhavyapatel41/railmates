@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up - RailMates</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="description" content="Create your RailMates account to find fellow train passengers heading your way.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo" aria-label="RailMates home">
+        <span class="logo-icon" aria-hidden="true">🚆</span>
+        Rail<span>Mates</span>
+      </a>
+      <a href="index.html" class="nav-back">← Back home</a>
+    </div>
+  </header>
+
+  <main class="auth-main" id="main-content">
+    <section class="auth-card" aria-labelledby="signupTitle">
+      <h1 id="signupTitle">Create your account</h1>
+      <p class="auth-intro">Join RailMates to coordinate ride-sharing groups at ADI, SBI, and BRC.</p>
+
+      <div id="setupNotice" class="info-banner mb-2" hidden>
+        <strong>Supabase not connected yet.</strong> Add your Project URL and anon key in <code>js/config.js</code> after running <code>supabase/schema.sql</code>. See <code>README.md</code> for step-by-step instructions.
+      </div>
+
+      <form id="signupForm" novalidate>
+        <div class="form-field">
+          <label for="fullName">Full name</label>
+          <input type="text" id="fullName" name="fullName" autocomplete="name"
+                 placeholder="e.g. Aarav Patel" required>
+          <p class="error-text" id="fullNameError"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" autocomplete="email"
+                 placeholder="e.g. aarav@example.com" required>
+          <p class="error-text" id="emailError"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" autocomplete="new-password"
+                 placeholder="Create a strong password" required>
+          <div class="pw-rules" aria-live="polite">
+            <span class="pw-rule" id="ruleLength">At least 8 characters</span>
+            <span class="pw-rule" id="ruleLetter">At least one letter</span>
+            <span class="pw-rule" id="ruleNumber">At least one number</span>
+          </div>
+          <p class="error-text" id="passwordError"></p>
+        </div>
+
+        <div class="form-field">
+          <label for="confirmPassword">Confirm password</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password"
+                 placeholder="Re-enter your password" required>
+          <p class="error-text" id="confirmPasswordError"></p>
+        </div>
+
+        <label class="show-password">
+          <input type="checkbox" id="togglePassword">
+          Show passwords
+        </label>
+
+        <button type="submit" class="btn btn-primary form-submit" id="signupBtn">Create Account</button>
+
+        <div id="formMessage" class="form-message" hidden></div>
+      </form>
+
+      <p class="auth-switch">
+        Already have an account? <a href="login.html">Login</a>
+      </p>
+    </section>
+  </main>
+
+  <script type="module" src="js/pages/signup.js"></script>
+</body>
+</html>
