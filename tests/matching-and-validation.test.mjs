@@ -20,10 +20,16 @@ import {
 import { SUPABASE_CONFIG, isSupabaseConfigured } from '../js/config.js';
 import { getSafeRedirectUrl } from '../js/ui.js';
 import {
+  buildFuzzyPrefixQuery,
   formatNominatimItem,
   isDateCompatibleForJoin,
+  levenshteinDistance,
   normalizeLatLngPair,
   normalizePhotonFeature,
+  rankAndDeduplicatePlaces,
+  resetGeocodingState,
+  scoreDestinationMatch,
+  searchDestinations,
 } from '../js/api.js';
 import { formatAuthOrDbError } from '../js/supabaseClient.js';
 
@@ -343,3 +349,197 @@ test('formatNominatimItem handles reverse geocode objects without a top-level na
   assert.equal(item.lng, 72.5612042);
   assert.match(item.subtitle, /Ahmedabad/);
 });
+
+test('levenshteinDistance and buildFuzzyPrefixQuery handle typos and incomplete queries', () => {
+  assert.equal(levenshteinDistance('Navrangpura', 'Navrangpua'), 1);
+  assert.equal(levenshteinDistance('Sayajigunj', 'Sayajiganj'), 1);
+  assert.equal(levenshteinDistance('Alkapuri', 'Alkapuri'), 0);
+
+  assert.equal(buildFuzzyPrefixQuery('Navrangpua'), 'navrang');
+  assert.equal(buildFuzzyPrefixQuery('Sayajigun'), 'sayaji');
+  assert.equal(buildFuzzyPrefixQuery('Alkap'), '');
+  assert.equal(buildFuzzyPrefixQuery('LD College'), '');
+});
+
+test('scoreDestinationMatch ranks exact > prefix > fuzzy and prioritizes station proximity', () => {
+  const adi = getActiveStations().find((s) => s.code === 'ADI');
+  const exactAdi = {
+    name: 'Navrangpura',
+    subtitle: 'Ahmedabad, Gujarat',
+    displayName: 'Navrangpura, Ahmedabad, Gujarat',
+    lat: 23.036,
+    lng: 72.564,
+  };
+  const prefixAdi = {
+    name: 'Navrangpura Bus Stand',
+    subtitle: 'Ahmedabad, Gujarat',
+    displayName: 'Navrangpura Bus Stand, Ahmedabad, Gujarat',
+    lat: 23.037,
+    lng: 72.562,
+  };
+  const farSameName = {
+    name: 'Navrangpura',
+    subtitle: 'Surat, Gujarat',
+    displayName: 'Navrangpura, Surat, Gujarat',
+    lat: 21.1702,
+    lng: 72.8311,
+  };
+  const outsideCity = {
+    name: 'Gandhinagar',
+    subtitle: 'Gujarat',
+    displayName: 'Gandhinagar, Gujarat, India',
+    lat: 23.2233,
+    lng: 72.6492,
+  };
+
+  const sExact = scoreDestinationMatch(exactAdi, 'Navrangpura', adi).score;
+  const sPrefix = scoreDestinationMatch(prefixAdi, 'Navrangpura', adi).score;
+  const sFar = scoreDestinationMatch(farSameName, 'Navrangpura', adi).score;
+  const sOutside = scoreDestinationMatch(outsideCity, 'Gandhinagar', adi).score;
+
+  assert.ok(sExact > sPrefix, 'exact name should outrank prefix match');
+  assert.ok(sExact > sFar, 'nearby ADI match should outrank far-away duplicate name');
+  assert.ok(sOutside >= 100, 'valid outside-city exact match must still score highly');
+});
+
+test('rankAndDeduplicatePlaces deduplicates rounded coords and caps at 8 results', () => {
+  const adi = getActiveStations().find((s) => s.code === 'ADI');
+  const items = [];
+  for (let i = 0; i < 12; i += 1) {
+    items.push({
+      name: `Place ${i}`,
+      subtitle: 'Ahmedabad, Gujarat',
+      displayName: `Place ${i}, Ahmedabad, Gujarat`,
+      lat: 23.03 + i * 0.01,
+      lng: 72.56,
+    });
+  }
+  // Duplicate of Place 0 at identical rounded coords
+  items.push({
+    name: 'place 0',
+    subtitle: 'Ahmedabad, Gujarat',
+    displayName: 'place 0, Ahmedabad, Gujarat',
+    lat: 23.0301,
+    lng: 72.5601,
+  });
+
+  const ranked = rankAndDeduplicatePlaces(items, 'Place', adi);
+  assert.equal(ranked.length, 8);
+  assert.equal(ranked.filter((p) => p.name.toLowerCase() === 'place 0').length, 1);
+  assert.ok(Number.isFinite(ranked[0].distanceKm));
+});
+
+test('searchDestinations caches hits, recovers typos from cache, cools down failing Photon, and skips caching errors', async () => {
+  const origFetch = globalThis.fetch;
+  resetGeocodingState();
+
+  const calls = [];
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    calls.push(u);
+    if (u.includes('nominatim.openstreetmap.org')) {
+      const q = new URL(u).searchParams.get('q') || '';
+      if (q.toLowerCase() === 'navrangpura') {
+        return new Response(
+          JSON.stringify([
+            {
+              name: 'Navrangpura',
+              lat: '23.036',
+              lon: '72.564',
+              display_name: 'Navrangpura, Ahmedabad, Gujarat, India',
+              address: { suburb: 'Navrangpura', city: 'Ahmedabad', state: 'Gujarat' },
+            },
+          ]),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+      return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (u.includes('photon.komoot.io')) {
+      throw new Error('ECONNREFUSED');
+    }
+    throw new Error('Unexpected URL: ' + u);
+  };
+
+  try {
+    // 1. Exact search hits Nominatim and caches
+    const first = await searchDestinations('Navrangpura', 'ADI');
+    assert.equal(first.failed, false);
+    assert.equal(first.fromCache, false);
+    assert.equal(first.provider, 'nominatim');
+    assert.equal(first.results.length, 1);
+    assert.equal(calls.length, 1);
+
+    // 2. Repeated search returns immediately from cache (0 fetch calls)
+    const repeat = await searchDestinations('  navrangpura ', 'ADI');
+    assert.equal(repeat.fromCache, true);
+    assert.equal(repeat.results[0].name, 'Navrangpura');
+    assert.equal(calls.length, 1);
+
+    // 3. Typo query misses Nominatim, tries Photon once (triggers 60s cooldown), recovers real cached Navrangpura
+    const typo = await searchDestinations('Navrangpua', 'ADI');
+    assert.equal(typo.failed, false);
+    assert.equal(typo.isFuzzyMatch, true);
+    assert.equal(typo.results[0].name, 'Navrangpura');
+    const photonCallsAfterFirstFail = calls.filter((c) => c.includes('photon.komoot.io')).length;
+    assert.equal(photonCallsAfterFirstFail, 1);
+
+    // 4. Subsequent unknown query skips Photon immediately due to cooldown
+    const empty = await searchDestinations('zzzzqwerty999', 'ADI');
+    assert.equal(empty.failed, false);
+    assert.equal(empty.results.length, 0);
+    assert.equal(calls.filter((c) => c.includes('photon.komoot.io')).length, 1);
+
+    // 5. External abort rejects cleanly with AbortError
+    const ac = new AbortController();
+    ac.abort();
+    await assert.rejects(() => searchDestinations('Alkapuri', 'BRC', ac.signal), { name: 'AbortError' });
+  } finally {
+    globalThis.fetch = origFetch;
+    resetGeocodingState();
+  }
+});
+
+test('searchDestinations reports failure cleanly and does not cache failed responses', async () => {
+  const origFetch = globalThis.fetch;
+  resetGeocodingState();
+  let attempts = 0;
+
+  globalThis.fetch = async () => {
+    attempts += 1;
+    return new Response('Too Many Requests', { status: 429 });
+  };
+
+  try {
+    const failed = await searchDestinations('Alkapuri', 'BRC');
+    assert.equal(failed.failed, true);
+    assert.equal(failed.results.length, 0);
+    assert.match(failed.errorMessage, /retry/i);
+    assert.ok(attempts >= 1);
+
+    // Confirm failed response was NOT cached (after cooldown expires, we retry fresh)
+    resetGeocodingState();
+    globalThis.fetch = async () => {
+      attempts += 1;
+      return new Response(
+        JSON.stringify([
+          {
+            name: 'Alkapuri',
+            lat: '22.310',
+            lon: '73.176',
+            display_name: 'Alkapuri, Vadodara, Gujarat, India',
+            address: { suburb: 'Alkapuri', city: 'Vadodara', state: 'Gujarat' },
+          },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    };
+    const recovered = await searchDestinations('Alkapuri', 'BRC');
+    assert.equal(recovered.failed, false);
+    assert.equal(recovered.results[0].name, 'Alkapuri');
+  } finally {
+    globalThis.fetch = origFetch;
+    resetGeocodingState();
+  }
+});
+

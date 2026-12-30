@@ -489,12 +489,14 @@ function clearSelectedPin() {
   }
 }
 
-// ---------- Destination Search (Photon primary + throttled Nominatim fallback) ----------
+// ---------- Destination Search (Nominatim primary + Photon fallback + fuzzy recovery) ----------
 
+const SEARCH_DEBOUNCE_MS = 350;
 let acTimer = null;
 let acAbort = null;
 let acItems = [];
 let acIndex = -1;
+let activeSearchId = 0;
 
 function closeSuggestions() {
   destinationList.hidden = true;
@@ -504,15 +506,35 @@ function closeSuggestions() {
   acIndex = -1;
 }
 
-function showDropdownStatus(message, isError = false, showSpinner = false) {
-  destinationList.innerHTML = `<div class="ac-status${isError ? ' is-error' : ''}">${
-    showSpinner ? '<span class="spinner" aria-hidden="true"></span>' : ''
-  }<span>${escapeHtml(message)}</span></div>`;
+function showDropdownStatus(message, { isError = false, showSpinner = false, retryQuery = '' } = {}) {
+  const retryHtml = retryQuery
+    ? `<button type="button" class="retry-search-btn" data-retry="${escapeHtml(retryQuery)}">Retry</button>`
+    : '';
+  destinationList.innerHTML = `<div class="ac-status${isError ? ' is-error' : ''}">
+    <div class="ac-status-main">
+      ${showSpinner ? '<span class="spinner" aria-hidden="true"></span>' : ''}
+      <span>${escapeHtml(message)}</span>
+    </div>
+    ${retryHtml}
+  </div>`;
   destinationList.hidden = false;
   destinationInput.setAttribute('aria-expanded', 'true');
+
+  if (retryQuery) {
+    const retryBtn = destinationList.querySelector('.retry-search-btn');
+    if (retryBtn) {
+      retryBtn.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+        runDestinationSearch(retryQuery);
+      });
+    }
+  }
 }
 
 function selectSuggestion(item) {
+  activeSearchId += 1;
+  if (acTimer) clearTimeout(acTimer);
+  if (acAbort) acAbort.abort();
   if (reverseAbort) reverseAbort.abort();
   state.destinationName = item.name;
   state.destinationSubtitle = item.subtitle || '';
@@ -548,6 +570,8 @@ async function runDestinationSearch(query) {
   const station = getStationByCode(stationSelect.value);
 
   if (trimmed.length < 3) {
+    activeSearchId += 1;
+    if (acAbort) acAbort.abort();
     closeSuggestions();
     setSearchFeedback('Type at least 3 letters to search, or tap directly on the map.');
     return;
@@ -555,39 +579,58 @@ async function runDestinationSearch(query) {
 
   if (acAbort) acAbort.abort();
   acAbort = new AbortController();
+  const searchId = ++activeSearchId;
 
   setSearchFeedback('');
-  showDropdownStatus(`Searching places near ${station ? station.city : 'station'}…`, false, true);
+  showDropdownStatus(`Searching places near ${station ? station.city : 'station'}…`, { showSpinner: true });
 
   try {
-    const { results, failed, errorMessage } = await searchDestinations(trimmed, stationSelect.value, acAbort.signal);
+    const { results, failed, errorMessage, isFuzzyMatch } = await searchDestinations(
+      trimmed,
+      stationSelect.value,
+      acAbort.signal
+    );
+
+    // Ignore outdated responses even if abort resolved late
+    if (searchId !== activeSearchId) return;
 
     if (failed && results.length === 0) {
       acItems = [];
-      showDropdownStatus(errorMessage, true, false);
+      showDropdownStatus(errorMessage, { isError: true, retryQuery: trimmed });
       setSearchFeedback(errorMessage, true);
       return;
     }
 
     if (results.length === 0) {
       acItems = [];
-      showDropdownStatus(`No places found for "${trimmed}". Try a nearby landmark or tap the map.`, false, false);
+      showDropdownStatus(`No places found for "${trimmed}". Try a nearby landmark or tap the map.`);
       setSearchFeedback('No search match found — try another spelling or tap directly on the map.');
       return;
     }
 
     acItems = results;
     acIndex = -1;
-    destinationList.innerHTML = results
-      .map(
-        (item, idx) => `
-          <div class="ac-option" role="option" data-idx="${idx}" aria-selected="false">
-            <strong>${escapeHtml(item.name)}</strong>
-            ${item.subtitle ? `<small>${escapeHtml(item.subtitle)}</small>` : ''}
-          </div>
-        `
-      )
-      .join('');
+    const hintHtml = isFuzzyMatch
+      ? `<div class="ac-hint">Showing close matches for "${escapeHtml(trimmed)}"</div>`
+      : '';
+    destinationList.innerHTML =
+      hintHtml +
+      results
+        .map((item, idx) => {
+          const distLabel = Number.isFinite(item.distanceKm)
+            ? `<span class="ac-distance">${escapeHtml(item.distanceKm.toFixed(item.distanceKm < 10 ? 1 : 0))} km</span>`
+            : '';
+          return `
+            <div class="ac-option" role="option" data-idx="${idx}" aria-selected="false">
+              <div class="ac-option-top">
+                <strong>${escapeHtml(item.name)}</strong>
+                ${distLabel}
+              </div>
+              ${item.subtitle ? `<small>${escapeHtml(item.subtitle)}</small>` : ''}
+            </div>
+          `;
+        })
+        .join('');
     destinationList.hidden = false;
     destinationInput.setAttribute('aria-expanded', 'true');
 
@@ -599,9 +642,9 @@ async function runDestinationSearch(query) {
       });
     });
   } catch (err) {
-    if (err?.name === 'AbortError') return;
-    const msg = 'Could not search destinations right now. Tap the map to pin your spot instead.';
-    showDropdownStatus(msg, true, false);
+    if (err?.name === 'AbortError' || searchId !== activeSearchId) return;
+    const msg = 'Could not search destinations right now. Tap Retry or pin your spot on the map.';
+    showDropdownStatus(msg, { isError: true, retryQuery: trimmed });
     setSearchFeedback(msg, true);
   }
 }
@@ -624,6 +667,7 @@ destinationInput.addEventListener('input', () => {
 
   if (acTimer) clearTimeout(acTimer);
   if (acAbort) acAbort.abort();
+  activeSearchId += 1;
 
   if (query.length < 3) {
     closeSuggestions();
@@ -631,7 +675,7 @@ destinationInput.addEventListener('input', () => {
     return;
   }
 
-  acTimer = setTimeout(() => runDestinationSearch(query), 500);
+  acTimer = setTimeout(() => runDestinationSearch(query), SEARCH_DEBOUNCE_MS);
 });
 
 searchDestBtn.addEventListener('click', () => {
@@ -640,6 +684,9 @@ searchDestBtn.addEventListener('click', () => {
 });
 
 clearSearchBtn.addEventListener('click', () => {
+  activeSearchId += 1;
+  if (acTimer) clearTimeout(acTimer);
+  if (acAbort) acAbort.abort();
   closeSuggestions();
   clearSelectedPin();
   destinationInput.focus();

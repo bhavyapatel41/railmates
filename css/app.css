@@ -299,13 +299,43 @@
 .ac-list {
   z-index: 1050; /* stay above Leaflet panes */
 }
+.ac-hint {
+  padding: 0.45rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--purple-dark);
+  background: var(--lavender);
+  border-bottom: 1px solid var(--border);
+}
+.ac-option-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.ac-distance {
+  flex-shrink: 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--purple-dark);
+  white-space: nowrap;
+}
 .ac-status {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 0.55rem;
   padding: 0.75rem 0.85rem;
   font-size: 0.9rem;
   color: var(--muted);
+}
+.ac-status-main {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+  flex: 1;
 }
 .ac-status.is-error {
   color: var(--danger);
@@ -315,6 +345,26 @@
   width: 16px;
   height: 16px;
   border-width: 2.5px;
+  flex-shrink: 0;
+}
+.retry-search-btn {
+  flex-shrink: 0;
+  border: 1.5px solid var(--purple);
+  background: var(--white);
+  color: var(--purple-dark);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.retry-search-btn:hover,
+.retry-search-btn:focus-visible {
+  background: var(--purple);
+  color: var(--white);
+  outline: none;
 }
 
 .search-feedback {
