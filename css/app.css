@@ -200,7 +200,7 @@
   color: var(--success);
 }
 
-/* Destination map-ready placeholder note (no map implemented yet) */
+/* Destination map-ready placeholder note (kept for fallback if map CDN fails) */
 .map-ready-note {
   display: flex;
   align-items: flex-start;
@@ -214,6 +214,284 @@
   color: var(--muted);
 }
 .map-ready-note strong { color: var(--navy); }
+
+/* Interactive Leaflet + OpenStreetMap destination picker (journey.html Step 2) */
+.flow-card.is-map-step {
+  max-width: 720px;
+}
+
+.map-station-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: var(--space-2);
+  padding: 0.65rem 0.9rem;
+  background: var(--lavender);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.map-station-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.93rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.map-station-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dest-search-row {
+  display: flex;
+  gap: 0.55rem;
+  align-items: stretch;
+}
+.dest-search-row .ac-wrap {
+  flex: 1;
+  min-width: 0;
+}
+.dest-search-row input[type="text"] {
+  padding-right: 2.6rem;
+  border-radius: 999px;
+}
+.dest-clear-btn {
+  position: absolute;
+  right: 0.65rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: var(--lavender);
+  color: var(--navy);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.dest-clear-btn:hover { background: #ded6ff; }
+.dest-search-btn {
+  border-radius: 999px;
+  padding: 0 1.2rem;
+  min-height: 52px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 440px) {
+  .dest-search-row {
+    flex-direction: column;
+  }
+  .dest-search-btn {
+    width: 100%;
+    min-height: 46px;
+  }
+}
+
+.ac-list {
+  z-index: 1050; /* stay above Leaflet panes */
+}
+.ac-status {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.ac-status.is-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.ac-status .spinner {
+  width: 16px;
+  height: 16px;
+  border-width: 2.5px;
+}
+
+.search-feedback {
+  margin-top: 0.45rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.search-feedback.is-error { color: var(--danger); }
+
+.map-frame {
+  position: relative;
+  margin-top: var(--space-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgba(23, 26, 53, 0.06);
+}
+.destination-map {
+  width: 100%;
+  height: 310px;
+  z-index: 1;
+}
+@media (min-width: 640px) {
+  .destination-map { height: 370px; }
+}
+.map-tip {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.map-offline-fallback {
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+/* Custom Leaflet controls & SVG pins matching RailMates palette */
+.rm-station-pin {
+  background: none;
+  border: none;
+}
+.rm-station-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--white);
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  border: 2px solid var(--white);
+  box-shadow: 0 4px 12px rgba(23, 26, 53, 0.35);
+  white-space: nowrap;
+}
+.rm-dest-pin {
+  background: none;
+  border: none;
+}
+.leaflet-control-zoom {
+  border: 1px solid var(--border) !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(23, 26, 53, 0.12) !important;
+}
+.leaflet-control-zoom a {
+  color: var(--navy) !important;
+  font-weight: 800 !important;
+}
+.leaflet-control-zoom a:hover {
+  background: var(--lavender) !important;
+  color: var(--purple-deep) !important;
+}
+
+/* Selected Destination Confirmation Card */
+.selected-dest-card {
+  margin-top: var(--space-2);
+  padding: 1rem 1.1rem;
+  background: var(--white);
+  border: 2px solid var(--purple);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 6px 20px rgba(118, 87, 246, 0.1);
+  animation: fadeUp 0.25s ease both;
+}
+.selected-dest-card.is-manual {
+  border-style: dashed;
+  border-color: var(--border);
+  box-shadow: none;
+}
+.selected-dest-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.selected-dest-name {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+.selected-dest-sub {
+  font-size: 0.87rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+.selected-dest-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+.selected-dest-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.65rem;
+  font-size: 0.79rem;
+  font-weight: 700;
+  border-radius: 999px;
+  background: #e6f6ee;
+  color: var(--success);
+}
+.selected-dest-pill.source {
+  background: var(--lavender);
+  color: var(--purple-deep);
+}
+.selected-dest-pill.dist {
+  background: var(--bg);
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+.selected-dest-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+.dest-edit-wrap {
+  margin-top: 0.8rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.dest-edit-row {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+.dest-edit-row input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  font: inherit;
+  font-size: 0.95rem;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+}
+.dest-edit-row input[type="text"]:focus {
+  outline: none;
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px var(--lavender);
+}
 
 /* Review card inside Journey Step 4 */
 .review-list {

@@ -19,7 +19,12 @@ import {
 } from '../js/validation.js';
 import { SUPABASE_CONFIG, isSupabaseConfigured } from '../js/config.js';
 import { getSafeRedirectUrl } from '../js/ui.js';
-import { isDateCompatibleForJoin, normalizeLatLngPair } from '../js/api.js';
+import {
+  formatNominatimItem,
+  isDateCompatibleForJoin,
+  normalizeLatLngPair,
+  normalizePhotonFeature,
+} from '../js/api.js';
 import { formatAuthOrDbError } from '../js/supabaseClient.js';
 
 test('supports ONLY ADI, SBI, and BRC stations', () => {
@@ -295,4 +300,46 @@ test('formatAuthOrDbError gives friendly guidance for PGRST205 and auth errors',
 
   const dup = formatAuthOrDbError({ code: '23505', message: 'duplicate key value' });
   assert.match(dup, /already exists/i);
+});
+
+test('normalizePhotonFeature parses real GeoJSON and filters non-India results', () => {
+  const valid = normalizePhotonFeature({
+    geometry: { coordinates: [72.5465846, 23.0331328] },
+    properties: {
+      name: 'LD college of Engineering',
+      district: 'Navrangpura',
+      city: 'Ahmedabad',
+      state: 'Gujarat',
+      countrycode: 'IN',
+    },
+  });
+  assert.equal(valid.name, 'LD college of Engineering');
+  assert.equal(valid.lat, 23.0331328);
+  assert.equal(valid.lng, 72.5465846);
+  assert.match(valid.subtitle, /Navrangpura/);
+
+  const nonIndia = normalizePhotonFeature({
+    geometry: { coordinates: [-0.1276, 51.5072] },
+    properties: { name: 'London', countrycode: 'GB' },
+  });
+  assert.equal(nonIndia, null);
+});
+
+test('formatNominatimItem handles reverse geocode objects without a top-level name', () => {
+  const item = formatNominatimItem({
+    lat: '23.0373101',
+    lon: '72.5612042',
+    name: '',
+    display_name: 'Usmanpura, Navrangpura, Ahmedabad, Gujarat, 380009, India',
+    address: {
+      suburb: 'Usmanpura',
+      village: 'Navrangpura',
+      city: 'Ahmedabad',
+      state: 'Gujarat',
+    },
+  });
+  assert.equal(item.name, 'Usmanpura');
+  assert.equal(item.lat, 23.0373101);
+  assert.equal(item.lng, 72.5612042);
+  assert.match(item.subtitle, /Ahmedabad/);
 });

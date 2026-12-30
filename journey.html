@@ -11,6 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="anonymous">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
@@ -124,31 +127,76 @@
           </p>
         </section>
 
-        <!-- STEP 2: Destination input with search (Leaflet + OSM ready, NO map yet) -->
+        <!-- STEP 2: Destination search + interactive Leaflet/OpenStreetMap picker -->
         <section class="flow-step" id="step2" data-step="2" hidden>
           <h2 tabindex="-1">Where are you heading?</h2>
 
-          <div class="form-field">
-            <label for="destinationInput">Destination area, landmark, or address</label>
-            <div class="ac-wrap">
-              <input type="text" id="destinationInput" name="destination"
-                     placeholder="e.g. Navrangpura, LD College, Alkapuri…"
-                     autocomplete="off" maxlength="160"
-                     role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationList">
-              <div class="ac-list" id="destinationList" role="listbox" hidden></div>
+          <div class="map-station-bar">
+            <div class="map-station-info" id="mapStationInfo">
+              <span class="station-badge" id="mapStationCode">—</span>
+              <span id="mapStationName">Select a station</span>
             </div>
-            <div id="coordStatus" class="coord-status manual" hidden></div>
-            <p class="field-hint">Pick a search suggestion (saves coordinates for nearby matching) or type any destination freely.</p>
+            <div class="map-station-actions">
+              <button type="button" class="link-btn" id="recenterMapBtn">Recenter</button>
+              <button type="button" class="link-btn" id="changeStationBtn">Change station</button>
+            </div>
+          </div>
+
+          <div class="form-field mb-1">
+            <label for="destinationInput">Search destination or tap the map</label>
+            <div class="dest-search-row">
+              <div class="ac-wrap">
+                <input type="text" id="destinationInput" name="destination"
+                       placeholder="Search area, landmark, or road…"
+                       autocomplete="off" maxlength="160"
+                       role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destinationList">
+                <button type="button" class="dest-clear-btn" id="clearSearchBtn" aria-label="Clear search" hidden>×</button>
+                <div class="ac-list" id="destinationList" role="listbox" hidden></div>
+              </div>
+              <button type="button" class="btn btn-primary dest-search-btn" id="searchDestBtn">Search</button>
+            </div>
+            <p class="search-feedback" id="searchFeedback" hidden aria-live="polite"></p>
             <p class="error-text"></p>
           </div>
 
-          <div class="map-ready-note" role="note">
-            <span aria-hidden="true">🗺️</span>
-            <div>
-              <strong>Interactive map coming soon.</strong>
-              RailMates stores destination name, latitude, and longitude so Leaflet + OpenStreetMap picking can be added later without changing your data.
+          <div class="map-frame">
+            <div id="destinationMap" class="destination-map" role="region" aria-label="Interactive OpenStreetMap destination picker"></div>
+            <div id="mapOfflineFallback" class="map-offline-fallback" hidden>
+              Interactive map could not load right now. You can still search or type your destination name above.
+            </div>
+            <div class="map-tip">
+              <span>Tap or click anywhere on the map to drop a pin, or drag the pin to adjust.</span>
+              <span id="mapCoordHint"></span>
             </div>
           </div>
+
+          <!-- Selected destination confirmation card -->
+          <div id="selectedDestCard" class="selected-dest-card" hidden aria-live="polite">
+            <div class="selected-dest-top">
+              <div>
+                <div class="selected-dest-name" id="selectedDestName">—</div>
+                <div class="selected-dest-sub" id="selectedDestSub" hidden></div>
+              </div>
+              <div class="selected-dest-actions">
+                <button type="button" class="link-btn" id="editDestNameBtn">Edit name</button>
+                <button type="button" class="link-btn" id="clearPinBtn">Clear</button>
+              </div>
+            </div>
+            <div class="selected-dest-meta">
+              <span class="selected-dest-pill source" id="selectedDestSource">Pinned on map</span>
+              <span class="selected-dest-pill" id="selectedDestCoords">—</span>
+              <span class="selected-dest-pill dist" id="selectedDestDist" hidden>—</span>
+            </div>
+            <div class="dest-edit-wrap" id="destEditWrap" hidden>
+              <label for="customDestNameInput" class="review-label">Destination label (keeps your pinned coordinates)</label>
+              <div class="dest-edit-row">
+                <input type="text" id="customDestNameInput" maxlength="160" placeholder="e.g. Gate 2, LD College">
+                <button type="button" class="btn btn-primary btn-sm" id="saveDestNameBtn">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="coordStatus" class="coord-status manual" hidden></div>
 
           <div class="flow-actions">
             <button type="button" class="btn btn-outline" id="backFrom2">← Back</button>
@@ -228,6 +276,9 @@
     </section>
   </main>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin="anonymous"></script>
   <script type="module" src="js/pages/journey.js"></script>
 </body>
 </html>
